@@ -1,0 +1,9 @@
+{
+  "name": "谷子小账 2.0",
+  "short_name": "谷子小账",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff9fc",
+  "theme_color": "#f8eaf2",
+  "icons": []
+}

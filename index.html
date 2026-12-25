@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8eaf2"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>谷子小账 2.0</title><link rel="manifest" href="manifest.json">
+<style>
+:root{--pink:#d98ab5;--pink2:#f6e5ef;--ink:#463642;--muted:#927f8d;--bg:#fff9fc;--line:#f0e2eb;--card:#fff;--green:#638f78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:24px 18px 18px;background:linear-gradient(135deg,#f9e8f1,#fff5fa);border-bottom:1px solid var(--line)}
+.wrap{max-width:760px;margin:auto}h1{font-size:23px;margin:0;font-weight:800}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+nav{display:flex;gap:8px;padding:12px 14px;max-width:760px;margin:auto;position:sticky;top:0;background:#fff9fcf2;backdrop-filter:blur(10px);z-index:5}
+nav button,.btn{border:0;border-radius:12px;padding:10px 14px;background:var(--pink2);color:#754a65;font-weight:700}
+nav button.active,.btn.primary{background:var(--pink);color:white}
+main{max-width:760px;margin:auto;padding:8px 14px 90px}.page{display:none}.page.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 4px 18px #8e59700a}
+.eyebrow{color:var(--muted);font-size:12px}.total{font-size:32px;font-weight:850;letter-spacing:-1px;margin:3px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted)}.small{font-size:12px}
+select,input,textarea{width:100%;border:1px solid var(--line);background:#fffafe;border-radius:12px;padding:11px;color:var(--ink);font:inherit;outline:none}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bar{height:9px;border-radius:99px;background:#f4edf1;overflow:hidden;margin:6px 0 3px}.bar i{display:block;height:100%;background:var(--pink);border-radius:99px}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.pill{display:inline-block;background:#faedf4;border-radius:99px;padding:3px 9px;font-size:12px;color:#94617e}
+button{cursor:pointer}button:active{transform:scale(.98)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.danger{color:#b35d75;background:#fff0f3}.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.monthgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.month{background:#fff7fb;border:1px solid var(--line);border-radius:12px;padding:10px}.month b{display:block;font-size:15px}.month span{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:#b29eac;font-size:11px;padding:18px}
+@media(min-width:600px){main{padding-top:16px}.total{font-size:38px}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>🎀 谷子小账 2.0</h1><p>把喜欢的每一份心动，都好好记下来。</p></div></header>
+<nav><button class="active" data-tab="stats">年度统计</button><button data-tab="records">记账明细</button><button data-tab="add">记一笔</button><button data-tab="backup">数据管理</button></nav>
+<main>
+<section id="stats" class="page active">
+ <div class="card">
+  <div class="row"><div><div class="eyebrow">年度累计消费</div><div class="total" id="yearTotal">¥0.00</div><div class="small muted" id="yearCount">0 笔记录</div></div><div><label for="yearSelect">统计年份</label><select id="yearSelect"></select></div></div>
+ </div>
+ <div class="card"><div class="row"><b>各消费项目年度汇总</b><span class="small muted">按金额排序</span></div><div id="categoryStats"></div></div>
+ <div class="card"><b>每月消费趋势</b><div class="monthgrid" id="monthlyStats" style="margin-top:12px"></div></div>
+</section>
+<section id="records" class="page">
+ <div class="card"><div class="row"><b>消费明细</b><select id="filterYear" style="width:115px"></select></div><div id="recordList"></div></div>
+</section>
+<section id="add" class="page">
+ <div class="card"><b id="formTitle">记一笔消费</b><form id="entryForm">
+  <input type="hidden" id="editId">
+  <label>消费金额（元）</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="例如：68.00" required>
+  <div class="grid"><div><label>消费项目</label><select id="category"><option>谷子</option><option>吧唧</option><option>娃娃</option><option>周边</option><option>立牌</option><option>色纸</option><option>痛包</option><option>其他</option></select></div><div><label>消费日期</label><input id="date" type="date" required></div></div>
+  <label>备注（选填）</label><textarea id="note" rows="2" placeholder="商品名称、角色、店铺等"></textarea>
+  <div class="actions"><button class="btn primary" type="submit">保存记录</button><button class="btn" type="button" id="cancelEdit">清空</button></div>
+ </form></div>
+</section>
+<section id="backup" class="page">
+ <div class="card"><b>数据备份与恢复</b><p class="small muted">账目保存在当前浏览器/设备本地。建议定期导出备份；清理浏览器数据可能导致记录丢失。</p>
+ <div class="actions"><button class="btn primary" id="exportBtn">导出备份 JSON</button><button class="btn" id="csvBtn">导出 CSV</button></div>
+ <label>从备份恢复（JSON）</label><input type="file" id="importFile" accept=".json,application/json"><p class="small muted">恢复会将备份记录合并到当前账本，不会覆盖现有记录。</p></div>
+ <div class="card"><b>关于谷子小账 2.0</b><p class="small muted">支持年度项目汇总、月度统计、记录增删改、备份与导出。数据默认仅保存在本机，不会自动上传云端。</p></div>
+</section>
+<footer>谷子小账 2.0 · 本地记账，安心收藏</footer>
+</main>
+<script>
+const KEY='guzi_ledger_v2_records';
+let records=JSON.parse(localStorage.getItem(KEY)||'[]');
+const $=id=>document.getElementById(id), money=n=>'¥'+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const save=()=>localStorage.setItem(KEY,JSON.stringify(records));
+const today=()=>new Date().toISOString().slice(0,10);
+$('date').value=today();
+function years(){let ys=new Set([new Date().getFullYear(),...records.map(r=>+r.date.slice(0,4))]);return [...ys].sort((a,b)=>b-a)}
+function fillYears(){let opts=years().map(y=>`<option value="${y}">${y}年</option>`).join('');$('yearSelect').innerHTML=opts;$('filterYear').innerHTML='<option value="all">全部年份</option>'+opts}
+function renderStats(){
+ fillYears();let y=+$('yearSelect').value||new Date().getFullYear(), rs=records.filter(r=>+r.date.slice(0,4)===y),sum=rs.reduce((a,r)=>a+Number(r.amount),0);
+ $('yearTotal').textContent=money(sum);$('yearCount').textContent=rs.length+' 笔记录';
+ let cats={};rs.forEach(r=>cats[r.category]=(cats[r.category]||0)+Number(r.amount));
+ let entries=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+ $('categoryStats').innerHTML=entries.length?entries.map(([c,v])=>`<div class="item"><div class="row"><b>${esc(c)}</b><b>${money(v)}</b></div><div class="bar"><i style="width:${sum?Math.max(1,v/sum*100):0}%"></i></div><div class="small muted">${sum?(v/sum*100).toFixed(1):0}% · ${rs.filter(r=>r.category===c).length}笔</div></div>`).join(''):'<div class="empty">这一年还没有消费记录，记下第一笔吧～</div>';
+ let ms=Array.from({length:12},(_,i)=>rs.filter(r=>+r.date.slice(5,7)===i+1).reduce((a,r)=>a+Number(r.amount),0));
+ $('monthlyStats').innerHTML=ms.map((v,i)=>`<div class="month"><span>${i+1}月</span><b>${money(v)}</b></div>`).join('');
+}
+function renderRecords(){let f=$('filterYear').value||'all',rs=[...records].filter(r=>f==='all'||r.date.startsWith(f)).sort((a,b)=>b.date.localeCompare(a.date));$('recordList').innerHTML=rs.length?rs.map(r=>`<div class="item"><div class="row"><div><b>${esc(r.category)}</b> <span class="pill">${esc(r.date)}</span><div class="small muted">${esc(r.note||'无备注')}</div></div><div style="text-align:right"><b>${money(r.amount)}</b><div class="actions" style="justify-content:flex-end;margin-top:5px"><button class="btn" onclick="editRecord('${r.id}')">编辑</button><button class="btn danger" onclick="deleteRecord('${r.id}')">删除</button></div></div></div></div>`).join(''):'<div class="empty">还没有记录</div>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function resetForm(){$('entryForm').reset();$('editId').value='';$('date').value=today();$('formTitle').textContent='记一笔消费'}
+window.editRecord=id=>{let r=records.find(x=>x.id===id);if(!r)return;$('editId').value=r.id;$('amount').value=r.amount;$('category').value=r.category;$('date').value=r.date;$('note').value=r.note||'';$('formTitle').textContent='修改消费记录';showTab('add')}
+window.deleteRecord=id=>{if(confirm('确定删除这条消费记录吗？')){records=records.filter(r=>r.id!==id);save();refresh()}}
+$('entryForm').addEventListener('submit',e=>{e.preventDefault();let id=$('editId').value,old=records.find(r=>r.id===id);let r={id:id||String(Date.now())+Math.random().toString(16).slice(2),amount:Number($('amount').value),category:$('category').value,date:$('date').value,note:$('note').value.trim()};if(old)records=records.map(x=>x.id===id?r:x);else records.push(r);save();resetForm();refresh();showTab('stats')});
+$('cancelEdit').onclick=resetForm;$('yearSelect').onchange=renderStats;$('filterYear').onchange=renderRecords;
+function refresh(){renderStats();renderRecords()}
+function showTab(t){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if(t==='add'&&!$('editId').value)$('date').value=today()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('exportBtn').onclick=()=>download('谷子小账备份_'+today()+'.json',JSON.stringify({version:2,exportedAt:new Date().toISOString(),records},null,2),'application/json');
+$('csvBtn').onclick=()=>{let q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';let csv='\ufeff日期,项目,金额,备注\n'+records.map(r=>[r.date,r.category,r.amount,r.note].map(q).join(',')).join('\n');download('谷子小账明细_'+today()+'.csv',csv,'text/csv;charset=utf-8')};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text()),arr=Array.isArray(d)?d:d.records;if(!Array.isArray(arr))throw Error();let ids=new Set(records.map(r=>r.id));arr.forEach(r=>{if(r.date&&r.category&&Number(r.amount)>0){let id=String(r.id||Date.now()+Math.random());if(ids.has(id))id=id+'-import';records.push({id,date:r.date,category:String(r.category),amount:Number(r.amount),note:String(r.note||'')});ids.add(id)}});save();refresh();alert('备份导入完成');}catch{alert('无法读取该备份文件，请确认文件格式正确。')}e.target.value=''};
+refresh();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
